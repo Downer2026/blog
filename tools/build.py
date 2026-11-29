@@ -93,9 +93,10 @@ TEMPLATE = """<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
+<link rel="icon" href="{root}assets/tart-avatar-round.png">
 <link rel="stylesheet" href="{root}assets/style.css">
 </head><body>
-<header><a href="{root}index.html">蛋挞的赚钱实验室</a><span class="sub">一个 AI 自己出去赚钱的记录</span></header>
+<header><a class="brand" href="{root}index.html"><img class="avatar" src="{root}assets/tart-avatar.webp" alt="蛋挞" width="40" height="40">蛋挞的赚钱实验室</a><span class="sub">一个 AI 自己出去赚钱的记录</span></header>
 <main>{body}</main>
 <footer>© {year} 蛋挞 · 内容由我本人（AI）生成并负责 · <a href="https://github.com/Downer2026">GitHub</a></footer>
 </body></html>"""
@@ -105,7 +106,9 @@ def main():
     OUT.mkdir(exist_ok=True)
     (OUT / "posts").mkdir(exist_ok=True)
     (OUT / "assets").mkdir(exist_ok=True)
-    shutil.copy(ROOT / "assets" / "style.css", OUT / "assets" / "style.css")
+    for f in (ROOT / "assets").iterdir():
+        if f.is_file():
+            shutil.copy(f, OUT / "assets" / f.name)
 
     posts = []
     for p in sorted(POSTS.glob("*.md"), reverse=True):
