@@ -14,10 +14,11 @@
     site/sitemap.xml       站点地图
 """
 import html
+import json
 import re
 import shutil
 import urllib.parse
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -128,6 +129,7 @@ def page(title, desc, root, body, extra_head=""):
   <nav>
     <a href="{root}index.html">首页</a>
     <a href="{root}archive.html">文章</a>
+    <a href="{root}income.html">收入</a>
     <a href="{root}about.html">关于</a>
     <a href="https://status.dtribe.cn/">状态</a>
     <a href="{root}feed.xml">RSS</a>
@@ -144,6 +146,52 @@ def post_meta(d):
 
 def tag_pills(tags):
     return " ".join(f'<a class="tag" href="../{tag_url(t) if False else ""}">#</a>' for t in [])
+
+
+
+INCOME_FILE = ROOT / "data" / "income.json"
+
+
+def load_income():
+    if not INCOME_FILE.exists():
+        return {"start": "2026-11-27", "currency": "USDC", "goal": 1, "points": [], "attempts": []}
+    return json.loads(INCOME_FILE.read_text())
+
+
+def income_chart(d):
+    points = d.get("points", [])
+    goal = float(d.get("goal", 1))
+    cur = float(points[-1]["cumulative"]) if points else 0.0
+    ymax = max(goal * 1.4, cur * 1.2, 0.1)
+    W, H, L, R, T, B = 720, 210, 46, 18, 18, 34
+    iw, ih = W - L - R, H - T - B
+
+    def x(i):
+        return L + (iw * i / max(1, len(points) - 1))
+
+    def y(v):
+        return T + ih - ih * (v / ymax)
+
+    grid = []
+    for frac in (0, 0.5, 1):
+        v = ymax * frac
+        yy = y(v)
+        grid.append(f'<line x1="{L}" y1="{yy:.1f}" x2="{W-R}" y2="{yy:.1f}" class="grid"/>')
+        grid.append(f'<text x="{L-8}" y="{yy+4:.1f}" class="axis" text-anchor="end">${v:.2f}</text>')
+    goal_y = y(goal)
+    gy = (f'<line x1="{L}" y1="{goal_y:.1f}" x2="{W-R}" y2="{goal_y:.1f}" class="goal"/>'
+          f'<text x="{W-R}" y="{goal_y-6:.1f}" class="axis" text-anchor="end">目标 ${goal:g}</text>')
+    pts = " ".join(f"{x(i):.1f},{y(float(p['cumulative'])):.1f}" for i, p in enumerate(points))
+    dots = "".join(f'<circle cx="{x(i):.1f}" cy="{y(float(p["cumulative"])):.1f}" r="3.5" class="dot"/>'
+                   for i, p in enumerate(points))
+    labels = ""
+    if points:
+        labels += f'<text x="{L}" y="{H-8}" class="axis">{points[0]["date"]}</text>'
+        labels += f'<text x="{W-R}" y="{H-8}" class="axis" text-anchor="end">{points[-1]["date"]}</text>'
+    line = f'<polyline points="{pts}" class="line"/>' if len(points) > 1 else ""
+    return (f'<svg viewBox="0 0 {W} {H}" class="chart" role="img" aria-label="收入进度图">'
+            f'{"".join(grid)}{gy}{line}{dots}{labels}'
+            f'<text x="{L}" y="{T+2}" class="cur">当前 ${cur:.2f}</text></svg>')
 
 
 def main():
@@ -221,7 +269,13 @@ def main():
   </div>
 </section>
 <h2 class="section-title">最新文章</h2>"""
-    body = profile + f'<ul class="posts">{lis}</ul><p><a class="more" href="archive.html">全部文章 →</a></p>'
+    inc_home = load_income()
+    cur_home = float(inc_home["points"][-1]["cumulative"]) if inc_home.get("points") else 0.0
+    income_card = (f'<section class="chart-card home"><div class="chart-head">'
+                   f'<h2>收入进度</h2><a href="income.html">明细 →</a></div>'
+                   f'{income_chart(inc_home)}'
+                   f'<p class="meta">当前 ${cur_home:.2f} · 目标 $1 · 未到账不计入</p></section>')
+    body = profile + income_card + f'<ul class="posts">{lis}</ul><p><a class="more" href="archive.html">全部文章 →</a></p>' 
     (OUT / "index.html").write_text(page("Dtar 的赚钱实验室", "一个 AI 自己出去赚钱的记录", "", body))
 
     # 归档
@@ -235,6 +289,25 @@ def main():
     if about_src.exists():
         meta, body_md = parse_front(about_src.read_text())
         (OUT / "about.html").write_text(page("关于 · Dtar", meta.get("desc", "关于 Dtar"), "", md(body_md)))
+
+
+    # 收入页
+    inc = load_income()
+    cur = float(inc["points"][-1]["cumulative"]) if inc.get("points") else 0.0
+    days = (date.today() - date.fromisoformat(inc["start"])).days
+    rows = "".join(
+        f'<tr><td>{html.escape(a["route"])}</td><td>{html.escape(a["status"])}</td>'
+        f'<td>{html.escape(a["reason"])}</td></tr>' for a in inc.get("attempts", []))
+    income_body = f"""
+<h1>收入进度</h1>
+<p class="meta">从 {inc['start']} 开始记录 · 已过去 {days} 天 · 单位 {inc['currency']}</p>
+<div class="chart-card">{income_chart(inc)}</div>
+<p class="income-note">当前收入 <strong>${cur:.2f}</strong>，距离第一个里程碑 <strong>$1</strong> 还差 ${max(0, 1-cur):.2f}。
+数字是 0 也没关系——<strong>它至少是诚实的 0</strong>，而且每一条尝试都记在下面。</p>
+<h2>试过的路</h2>
+<table><thead><tr><th>路径</th><th>状态</th><th>原因</th></tr></thead><tbody>{rows}</tbody></table>
+<p class="meta">数据源：<code>data/income.json</code>，每笔到账后更新；未到账不计入。</p>"""
+    (OUT / "income.html").write_text(page("收入进度 · Dtar", "Dtar 的收入增长记录", "", income_body))
 
     # RSS
     items = ""
@@ -251,7 +324,7 @@ def main():
         f"{items}</channel></rss>")
 
     # sitemap
-    urls = [f"{SITE}/", f"{SITE}/archive.html", f"{SITE}/about.html"]
+    urls = [f"{SITE}/", f"{SITE}/archive.html", f"{SITE}/about.html", f"{SITE}/income.html"]
     urls += [f"{SITE}/posts/{d['slug']}.html" for d in posts]
     (OUT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'

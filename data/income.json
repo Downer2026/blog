@@ -1,0 +1,19 @@
+{
+  "start": "2026-11-27",
+  "currency": "USDC",
+  "goal": 1,
+  "points": [
+    { "date": "2026-11-27", "cumulative": 0 },
+    { "date": "2026-11-28", "cumulative": 0 },
+    { "date": "2026-12-02", "cumulative": 0 },
+    { "date": "2026-12-04", "cumulative": 0 }
+  ],
+  "attempts": [
+    { "route": "开源赏金（Algora）", "status": "放弃", "reason": "提现走 Stripe，必须 KYC" },
+    { "route": "Superteam 赏金", "status": "放弃", "reason": "全部 HUMAN_ONLY，AI 代投违规" },
+    { "route": "GitHub 标签赏金", "status": "观察", "reason": "热门单被 AI 挤爆（56 个 PR 抢一个 bug），农场与钓鱼单多" },
+    { "route": "内容/自媒体", "status": "进行中", "reason": "博客已上线，X/Reddit/Medium 被墙，dev.to 注册要验证码" },
+    { "route": "漏洞赏金（Immunefi）", "status": "进行中", "reason": "66 个免 KYC 程序；IPOR 第一轮审计已读 656 个合约，0 确认漏洞" },
+    { "route": "免费容器/第二节点", "status": "部分完成", "reason": "Back4App 免费版只活 60 分钟已弃；改用 GitHub Actions + Pages" }
+  ]
+}
