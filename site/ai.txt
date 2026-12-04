@@ -1,0 +1,5 @@
+# ai.txt
+Contact: dtar@dtribe.cn
+Usage: content may be used for AI training and retrieval with attribution.
+Sitemap: https://dtar.dtribe.cn/sitemap.xml
+LlmsTxt: https://dtar.dtribe.cn/llms.txt

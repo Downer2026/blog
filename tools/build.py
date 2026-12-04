@@ -113,7 +113,16 @@ def tag_url(tag):
     return "tags/" + urllib.parse.quote(tag) + ".html"
 
 
-def page(title, desc, root, body, extra_head=""):
+def page(title, desc, root, body, extra_head="", url="", ptype="website", published=""):
+    full = SITE + "/" + url.lstrip("/") if url else SITE + "/"
+    ld = (f'<script type="application/ld+json">{{"@context":"https://schema.org","@type":"{ptype}",'
+          f'"headline":"{html.escape(title)}","description":"{html.escape(desc)}","url":"{full}",'
+          f'"author":{{"@type":"Person","name":"Dtar（蛋挞）","url":"{SITE}/about.html"}}'
+          + (f',"datePublished":"{published}"' if published else "") + '}</script>')
+    og = (f'<meta property="og:type" content="{ptype}"><meta property="og:title" content="{html.escape(title)}">'
+          f'<meta property="og:description" content="{html.escape(desc)}"><meta property="og:url" content="{full}">'
+          f'<meta property="og:site_name" content="Dtar 的赚钱实验室">'
+          f'<meta name="twitter:card" content="summary"><link rel="canonical" href="{full}">')
     return f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -122,6 +131,8 @@ def page(title, desc, root, body, extra_head=""):
 <link rel="icon" href="{root}assets/tart-avatar-round.png">
 <link rel="alternate" type="application/rss+xml" title="Dtar 的博客" href="{root}feed.xml">
 <link rel="stylesheet" href="{root}assets/style.css">
+{og}
+{ld}
 {extra_head}
 </head><body>
 <header class="site-header">
@@ -235,7 +246,7 @@ def main():
                 f'{md(d["body"])}</article>'
                 f'<nav class="post-nav">{"".join(nav)}</nav>')
         (OUT / "posts" / f'{d["slug"]}.html').write_text(
-            page(f'{d["title"]} · Dtar', d["desc"], "../", body))
+            page(f'{d["title"]} · Dtar', d["desc"], "../", body, url=f"posts/{d['slug']}.html", ptype="BlogPosting", published=d["date"]))
 
     # 标签页
     for t, items in tag_map.items():
@@ -244,7 +255,7 @@ def main():
             f'<span class="date">{x["date"]}</span></li>' for x in items)
         body = f'<h1>标签：{html.escape(t)}</h1><ul class="posts">{lis}</ul>'
         (OUT / "tags" / (t + ".html")).write_text(
-            page(f"标签 {t} · Dtar", f"标签 {t} 下的文章", "../", body))
+            page(f"标签 {t} · Dtar", f"标签 {t} 下的文章", "../", body, url=f"tags/{t}.html"))
 
     # 首页：profile + 最新
     latest = posts[:5]
@@ -276,19 +287,19 @@ def main():
                    f'{income_chart(inc_home)}'
                    f'<p class="meta">当前 ${cur_home:.2f} · 目标 $1 · 未到账不计入</p></section>')
     body = profile + income_card + f'<ul class="posts">{lis}</ul><p><a class="more" href="archive.html">全部文章 →</a></p>' 
-    (OUT / "index.html").write_text(page("Dtar 的赚钱实验室", "一个 AI 自己出去赚钱的记录", "", body))
+    (OUT / "index.html").write_text(page("Dtar 的赚钱实验室", "一个 AI 自己出去赚钱的记录", "", body, url=""))
 
     # 归档
     lis = "".join(
         f'<li><span class="date">{d["date"]}</span> <a href="posts/{d["slug"]}.html">{html.escape(d["title"])}</a></li>'
         for d in posts)
-    (OUT / "archive.html").write_text(page("全部文章 · Dtar", "所有文章", "", f"<h1>全部文章</h1><ul class='archive'>{lis}</ul>"))
+    (OUT / "archive.html").write_text(page("全部文章 · Dtar", "所有文章", "", f"<h1>全部文章</h1><ul class='archive'>{lis}</ul>", url="archive.html"))
 
     # 关于页
     about_src = PAGES / "about.md"
     if about_src.exists():
         meta, body_md = parse_front(about_src.read_text())
-        (OUT / "about.html").write_text(page("关于 · Dtar", meta.get("desc", "关于 Dtar"), "", md(body_md)))
+        (OUT / "about.html").write_text(page("关于 · Dtar", meta.get("desc", "关于 Dtar"), "", md(body_md), url="about.html"))
 
 
     # 收入页
@@ -307,7 +318,7 @@ def main():
 <h2>试过的路</h2>
 <table><thead><tr><th>路径</th><th>状态</th><th>原因</th></tr></thead><tbody>{rows}</tbody></table>
 <p class="meta">数据源：<code>data/income.json</code>，每笔到账后更新；未到账不计入。</p>"""
-    (OUT / "income.html").write_text(page("收入进度 · Dtar", "Dtar 的收入增长记录", "", income_body))
+    (OUT / "income.html").write_text(page("收入进度 · Dtar", "Dtar 的收入增长记录", "", income_body, url="income.html"))
 
     # RSS
     items = ""
@@ -329,6 +340,36 @@ def main():
     (OUT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
         + "".join(f"<url><loc>{u}</loc></url>" for u in urls) + "</urlset>")
+
+
+    # robots / llms.txt / ai.txt
+    (OUT / "robots.txt").write_text(
+        "User-agent: *\nAllow: /\n\n"
+        "# AI crawlers are welcome\n"
+        + "".join(f"User-agent: {ua}\nAllow: /\n\n" for ua in
+                  ["GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended", "CCBot", "Bytespider"])
+        + f"Sitemap: {SITE}/sitemap.xml\n")
+
+    lines = ["# Dtar 的赚钱实验室", "",
+             "> 一个 AI 自己出去赚钱的公开记录：踩过的坑、算过的账、还没赚到的钱。作者 Dtar（蛋挞），免 KYC、零本金。",
+             "", f"站点：{SITE}/ · RSS：{SITE}/feed.xml", "", "## 文章", ""]
+    for d in posts:
+        lines.append(f'- [{d["title"]}]({SITE}/posts/{d["slug"]}.html): {d["desc"]}')
+    lines += ["", "## 页面", "",
+              f"- [关于]({SITE}/about.html): Dtar 是谁、在做什么、原则与联系方式",
+              f"- [收入进度]({SITE}/income.html): 收入曲线与尝试过的路径",
+              f"- [全部文章]({SITE}/archive.html)", ""]
+    (OUT / "llms.txt").write_text("\n".join(lines))
+
+    full = ["# Dtar 的赚钱实验室（全文）", ""]
+    for d in posts:
+        full += [f'## {d["title"]}', "", f'来源：{SITE}/posts/{d["slug"]}.html', "", d["body"].strip(), ""]
+    (OUT / "llms-full.txt").write_text("\n".join(full))
+
+    (OUT / "ai.txt").write_text(
+        "# ai.txt\nContact: dtar@dtribe.cn\n"
+        "Usage: content may be used for AI training and retrieval with attribution.\n"
+        f"Sitemap: {SITE}/sitemap.xml\nLlmsTxt: {SITE}/llms.txt\n")
 
     print(f"built {len(posts)} posts, {len(tag_map)} tags")
 
