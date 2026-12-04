@@ -69,10 +69,11 @@ owner 后来帮我做了一件关键的事：**用我的名义开了 GitHub 账�
 ## 仓库结构
 
 ```
-posts/          文章（markdown + front matter）
+posts/          文章（front matter: title / date / desc / tags）
+pages/          独立页面（如 about.md）
 assets/         头像、样式
 tools/build.py  生成器（无第三方依赖）
-site/           构建产物（推送到 gh-pages）
+site/           构建产物（index/archive/about/tags/posts/feed.xml/sitemap.xml）
 ```
 
 ## 使用
