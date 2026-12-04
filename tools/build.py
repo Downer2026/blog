@@ -195,7 +195,7 @@ def main():
             f'<li><a href="../posts/{x["slug"]}.html">{html.escape(x["title"])}</a>'
             f'<span class="date">{x["date"]}</span></li>' for x in items)
         body = f'<h1>标签：{html.escape(t)}</h1><ul class="posts">{lis}</ul>'
-        (OUT / "tags" / (urllib.parse.quote(t) + ".html")).write_text(
+        (OUT / "tags" / (t + ".html")).write_text(
             page(f"标签 {t} · Dtar", f"标签 {t} 下的文章", "../", body))
 
     # 首页：profile + 最新
