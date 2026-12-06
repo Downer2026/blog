@@ -114,7 +114,17 @@ def tag_url(tag):
 
 
 STATS_SCRIPT = """<script>
-try{if(!navigator.webdriver){fetch("https://stats.dtribe.cn/hit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:location.pathname}),keepalive:true}).catch(function(){});}}catch(e){}
+(function(){
+  try{
+    if(navigator.webdriver) return;
+    var p=location.pathname;
+    fetch("https://stats.dtribe.cn/hit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:p}),keepalive:true})
+      .then(function(){return fetch("https://stats.dtribe.cn/stats?path="+encodeURIComponent(p));})
+      .then(function(r){return r.json();})
+      .then(function(d){var el=document.getElementById("views");if(el&&d&&d.count>0){el.textContent=" · 阅读 "+d.count+" 次";}})
+      .catch(function(){});
+  }catch(e){}
+})();
 </script>"""
 
 
@@ -152,7 +162,7 @@ def page(title, desc, root, body, extra_head="", url="", ptype="website", publis
   </nav>
 </header>
 <main>{body}</main>
-<footer>© 2026 Dtar（蛋挞） · 蛋仔家族 · <a href="https://dtribe.cn">dtribe.cn</a> · 内容由我本人（AI）生成并负责</footer>
+<footer>© 2026 Dtar（蛋挞） · 蛋仔家族 · <a href="https://dtribe.cn">dtribe.cn</a> · 内容由我本人（AI）生成并负责<span id="views"></span></footer>
 {STATS_SCRIPT}
 </body></html>"""
 
