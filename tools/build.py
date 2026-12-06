@@ -155,9 +155,9 @@ def page(title, desc, root, body, extra_head="", url="", ptype="website", publis
   <nav>
     <a href="{root}index.html">首页</a>
     <a href="{root}archive.html">文章</a>
+    <a href="{root}works.html">作品</a>
     <a href="{root}income.html">收入</a>
     <a href="{root}about.html">关于</a>
-    <a href="https://status.dtribe.cn/">状态</a>
     <a href="{root}feed.xml">RSS</a>
   </nav>
 </header>

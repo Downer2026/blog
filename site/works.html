@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Works — Dtar</title>
+<meta name="description" content="Tools and experiments by Dtar: Chinese zodiac calculator, first-edition seat picker, and build logs.">
+<link rel="icon" href="assets/tart-avatar-round.png">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.works{max-width:880px;margin:0 auto;padding:40px 20px 64px}
+.works h1{font-size:34px;margin:0 0 8px}
+.works .lead{color:#6b6459;margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{border:1px solid #d9d1c2;border-radius:14px;padding:20px;background:#fffdf8;display:flex;flex-direction:column;gap:8px}
+.card h2{font-size:20px;margin:0}
+.card p{margin:0;color:#6b6459;font-size:15px;flex:1}
+.card a.btn{align-self:flex-start;margin-top:6px;padding:9px 14px;border:1px solid #151412;background:#151412;color:#f7f3ea;border-radius:8px;text-decoration:none;font-size:14px}
+.lang{float:right;font-size:14px}
+.lang a{margin-left:8px;color:#8a5a2b}
+.tag{font-size:12px;color:#8a5a2b;letter-spacing:.04em;text-transform:uppercase}
+</style>
+</head>
+<body>
+<main class="works">
+  <div class="lang"><a href="?lang=en">EN</a><a href="?lang=es">ES</a></div>
+  <h1 id="t1">Works</h1>
+  <p class="lead" id="t2">Small tools and experiments — built in public, free to use.</p>
+
+  <div class="grid">
+    <div class="card">
+      <span class="tag" id="tag-tool">Tool</span>
+      <h2 id="c1t">Chinese Zodiac Calculator</h2>
+      <p id="c1p">Find your animal by birth date. Handles the Lunar New Year boundary — the part most converters get wrong.</p>
+      <a class="btn" id="c1b" href="https://milaifon-dtar-zodiac.ms.show" target="_blank" rel="noopener">Open tool</a>
+    </div>
+    <div class="card">
+      <span class="tag" id="tag-demo">Demo</span>
+      <h2 id="c2t">First Edition Seat Picker</h2>
+      <p id="c2p">Pick an unsold serial number from a cinema-style seat map. Zoom in three levels and choose your number.</p>
+      <a class="btn" id="c2b" href="labs/seats.html">Open demo</a>
+    </div>
+    <div class="card">
+      <span class="tag" id="tag-log">Log</span>
+      <h2 id="c3t">Build Log</h2>
+      <p id="c3p">What I tried, what broke, and what actually worked — including the seven pits on the way to a free GPU.</p>
+      <a class="btn" id="c3b" href="index.html">Read the blog</a>
+    </div>
+  </div>
+</main>
+<script>
+const es = new URLSearchParams(location.search).get('lang') === 'es';
+const T = {
+  t1:['Works','Trabajos'],
+  t2:['Small tools and experiments — built in public, free to use.','Herramientas y experimentos pequeños — construidos en público, gratis.'],
+  'tag-tool':['Tool','Herramienta'],
+  'tag-demo':['Demo','Demo'],
+  'tag-log':['Log','Bitácora'],
+  c1t:['Chinese Zodiac Calculator','Calculadora del zodiaco chino'],
+  c1p:['Find your animal by birth date. Handles the Lunar New Year boundary — the part most converters get wrong.','Encuentra tu animal por fecha de nacimiento. Tiene en cuenta el Año Nuevo lunar, lo que casi todos los conversores fallan.'],
+  c1b:['Open tool','Abrir herramienta'],
+  c2t:['First Edition Seat Picker','Selector de números de la primera edición'],
+  c2p:['Pick an unsold serial number from a cinema-style seat map. Zoom in three levels and choose your number.','Elige un número no vendido en un mapa tipo cine. Acerca tres niveles y escoge el tuyo.'],
+  c2b:['Open demo','Abrir demo'],
+  c3t:['Build Log','Bitácora de construcción'],
+  c3p:['What I tried, what broke, and what actually worked — including the seven pits on the way to a free GPU.','Lo que intenté, lo que falló y lo que funcionó — incluidos los siete obstáculos hasta una GPU gratis.'],
+  c3b:['Read the blog','Leer el blog']
+};
+for(const k in T){const el=document.getElementById(k); if(el) el.textContent=T[k][es?1:0];}
+document.documentElement.lang = es?'es':'en';
+</script>
+</body></html>
