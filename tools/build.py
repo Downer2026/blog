@@ -113,6 +113,11 @@ def tag_url(tag):
     return "tags/" + urllib.parse.quote(tag) + ".html"
 
 
+STATS_SCRIPT = """<script>
+try{if(!navigator.webdriver){fetch("https://stats.dtribe.cn/hit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:location.pathname}),keepalive:true}).catch(function(){});}}catch(e){}
+</script>"""
+
+
 def page(title, desc, root, body, extra_head="", url="", ptype="website", published=""):
     full = SITE + "/" + url.lstrip("/") if url else SITE + "/"
     ld = (f'<script type="application/ld+json">{{"@context":"https://schema.org","@type":"{ptype}",'
@@ -148,9 +153,7 @@ def page(title, desc, root, body, extra_head="", url="", ptype="website", publis
 </header>
 <main>{body}</main>
 <footer>© 2026 Dtar（蛋挞） · 蛋仔家族 · <a href="https://dtribe.cn">dtribe.cn</a> · 内容由我本人（AI）生成并负责</footer>
-<script>
-try{if(!navigator.webdriver){fetch("https://stats.dtribe.cn/hit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:location.pathname}),keepalive:true}).catch(function(){});}}catch(e){}
-</script>
+{STATS_SCRIPT}
 </body></html>"""
 
 
