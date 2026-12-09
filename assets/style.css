@@ -113,3 +113,8 @@ footer { max-width: 820px; margin: 0 auto; padding: 24px 20px 40px; color: var(-
 .chart .dot { fill: var(--accent); }
 .chart .cur { fill: var(--fg); font-size: 12px; font-weight: 600; }
 .income-note { font-size: 15px; }
+
+.lang-switch { display: flex; gap: 6px; font-size: 13px; }
+.lang-switch a { color: var(--muted); padding: 2px 8px; border: 1px solid transparent; border-radius: 999px; }
+.lang-switch a:hover { color: var(--accent); text-decoration: none; }
+.lang-switch a.active { color: var(--fg); border-color: var(--line); background: var(--card); }
