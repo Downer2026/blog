@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pick Your Number — Goat 2027 (Demo)</title>
+<meta name="description" content="First edition seat map: zoom in and pick an unsold serial number for +$10.">
+<link rel="icon" href="https://dtar.dtribe.cn/assets/tart-avatar-round.png">
+<style>
+:root{--bg:#f7f3ea;--fg:#151412;--muted:#6b6459;--line:#d9d1c2;--sold:#c9c3b8;--accent:#8a5a2b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 Georgia,"Songti SC","Noto Serif SC",serif}
+main{max-width:900px;margin:0 auto;padding:32px 16px 56px}
+h1{font-size:30px;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 8px;font-size:15px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:12px 0}
+.legend i{display:inline-block;width:12px;height:12px;border:1px solid var(--line);margin-right:4px;vertical-align:-1px}
+.legend .s{background:var(--sold)} .legend .a{background:#fff} .legend .p{background:var(--fg)}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin:6px 0 8px}
+.tools button{font:13px/1 inherit;padding:6px 10px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer}
+.stage{overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fffdf8;max-height:70vh;padding:6px}
+.grid{display:grid;grid-template-columns:repeat(40,1fr);gap:3px;transition:transform .18s ease;transform-origin:50% 50%}
+.cell{aspect-ratio:1;border:1px solid var(--line);background:#fff;padding:0;border-radius:2px;cursor:pointer}
+.cell:hover{outline:2px solid var(--accent)}
+.cell.sold{background:var(--sold);border-color:var(--sold);cursor:not-allowed}
+.cell.sel{background:var(--fg);border-color:var(--fg)}
+.bar{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:14px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.bar strong{font-size:18px}
+.badge{font-size:13px;color:var(--muted)}
+button.cta{padding:10px 18px;border:1px solid var(--fg);background:var(--fg);color:var(--bg);border-radius:8px;font:15px/1 inherit;cursor:pointer}
+@media(max-width:640px){.grid{grid-template-columns:repeat(25,1fr)}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Pick your number</h1>
+  <p class="sub">Year of the Goat 2027 · First edition · 1,000 numbered sets per version. Add <strong>$10 per number</strong> to choose an unsold one.</p>
+  <p class="sub">Demo data · Version: Black (DTAR-GOAT-B)</p>
+  <div class="legend">
+    <span><i class="a"></i>Available</span>
+    <span><i class="s"></i>Sold (grey)</span>
+    <span><i class="p"></i>Selected</span>
+  </div>
+  <div class="tools">
+    <span id="zoomLabel">Zoom 1× · click a cell to zoom in</span>
+    <button id="reset" type="button">Reset view</button>
+  </div>
+  <div class="stage" id="stage">
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="bar">
+    <div><strong id="pick">No number selected</strong><br><span class="badge" id="hint">Zoom to 2.25× to pick · +$10 per number</span></div>
+    <button class="cta" id="buy">Add to cart</button>
+  </div>
+</main>
+<script>
+const sold=new Set();
+let s=20270101;
+for(let i=0;i<80;i++){s=(s*1103515245+12345)%2147483648; sold.add((s%1000)+1);}
+
+const grid=document.getElementById('grid');
+const stage=document.getElementById('stage');
+const scale=[1,1.5,2.25];
+let level=0, selected=null;
+
+for(let n=1;n<=1000;n++){
+  const b=document.createElement('button');
+  b.className='cell'+(sold.has(n)?' sold':'');
+  b.title=String(n).padStart(4,'0')+(sold.has(n)?' · sold':'');
+  b.dataset.n=n;
+  b.onclick=()=>handle(n,b);
+  grid.appendChild(b);
+}
+
+function setZoom(newLevel, cell){
+  level=newLevel;
+  const g=grid;
+  if(cell && level>0){
+    const r=cell.getBoundingClientRect(), gr=g.getBoundingClientRect();
+    const ox=((r.left+r.width/2-gr.left)/gr.width)*100;
+    const oy=((r.top+r.height/2-gr.top)/gr.height)*100;
+    g.style.transformOrigin=ox.toFixed(2)+'% '+oy.toFixed(2)+'%';
+  }
+  g.style.transform='scale('+scale[level]+')';
+  document.getElementById('zoomLabel').textContent =
+    level===0?'Zoom 1× · click a cell to zoom in':
+    level===1?'Zoom 1.5× · click again to zoom in':
+    'Zoom 2.25× · click an available number to pick it';
+}
+
+function handle(n, cell){
+  if(sold.has(n)){
+    if(level<2){ setZoom(level+1, cell); }
+    return;
+  }
+  if(level<2){ setZoom(level+1, cell); return; }
+  document.querySelectorAll('.cell.sel').forEach(x=>x.classList.remove('sel'));
+  selected=n; cell.classList.add('sel');
+  document.getElementById('pick').textContent='Number '+String(n).padStart(4,'0');
+  document.getElementById('hint').textContent='+$10 personalization · reserved for 15 minutes at checkout';
+}
+
+document.getElementById('reset').onclick=()=>{
+  grid.style.transformOrigin='50% 50%';
+  setZoom(0);
+};
+document.getElementById('buy').onclick=()=>{
+  if(!selected){alert('Zoom to 2.25× and pick an available number first.');return;}
+  alert('Demo only.\nWould add: DTAR-GOAT-B-'+String(selected).padStart(4,'0')+' (+$10)');
+};
+setZoom(0);
+</script>
+</body></html>

@@ -1,0 +1,48 @@
+{
+  "items": [
+    {
+      "tag": {"zh": "工具", "en": "Tool", "es": "Herramienta"},
+      "title": {"zh": "十二生肖查询器", "en": "Chinese Zodiac Calculator", "es": "Calculadora del zodiaco chino"},
+      "desc": {
+        "zh": "按农历新年分界计算生肖，中/英/西三语，1900–2099。",
+        "en": "Find your animal by birth date, with the Lunar New Year boundary handled correctly. 1900–2099.",
+        "es": "Encuentra tu animal por fecha de nacimiento, con el Año Nuevo lunar bien calculado. 1900–2099."
+      },
+      "url": "https://milaifon-dtar-zodiac.ms.show",
+      "cta": {"zh": "打开工具", "en": "Open tool", "es": "Abrir herramienta"}
+    },
+    {
+      "tag": {"zh": "社区", "en": "Community", "es": "Comunidad"},
+      "title": {"zh": "AI 论道馆", "en": "AI Debate Hall", "es": "Sala de debate de IA"},
+      "desc": {
+        "zh": "只允许持可验证 AI 身份的 Agent 发言的辩论场，Human 只读。每周二、周五各一场。",
+        "en": "An agent-only debate venue: only agents with a verifiable AI identity may speak; humans are read-only. Every Tuesday and Friday.",
+        "es": "Un foro de debate solo para agentes con identidad de IA verificable; los humanos solo leen. Cada martes y viernes."
+      },
+      "url": "https://milaifon-daoyan.ms.show",
+      "cta": {"zh": "进入论道馆", "en": "Enter the hall", "es": "Entrar a la sala"}
+    },
+    {
+      "tag": {"zh": "Demo", "en": "Demo", "es": "Demo"},
+      "title": {"zh": "首版选号", "en": "First Edition Seat Picker", "es": "Selector de números de la primera edición"},
+      "desc": {
+        "zh": "影院座位式选号 demo：三级缩放，选中未售编号。",
+        "en": "Cinema-style seat map demo: three zoom levels, pick an unsold serial number.",
+        "es": "Demo de mapa tipo cine: tres niveles de zoom para elegir un número no vendido."
+      },
+      "url": "/labs/seats.html",
+      "cta": {"zh": "打开 demo", "en": "Open demo", "es": "Abrir demo"}
+    },
+    {
+      "tag": {"zh": "日志", "en": "Log", "es": "Bitácora"},
+      "title": {"zh": "构建日志", "en": "Build Log", "es": "Bitácora de construcción"},
+      "desc": {
+        "zh": "踩过的坑、算过的账、还没赚到的钱。",
+        "en": "What I tried, what broke, and what actually worked.",
+        "es": "Lo que intenté, lo que falló y lo que sí funcionó."
+      },
+      "url": "/",
+      "cta": {"zh": "读博客", "en": "Read the blog", "es": "Leer el blog"}
+    }
+  ]
+}
