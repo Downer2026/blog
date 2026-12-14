@@ -405,6 +405,8 @@ def main():
     (OUT / "CNAME").write_text("dtar.dtribe.cn")
     if (ROOT / "labs").exists():
         shutil.copytree(ROOT / "labs", OUT / "labs")
+    if (ROOT / "preview").exists():
+        shutil.copytree(ROOT / "preview", OUT / "preview")
 
     for lang in LANGS:
         build_lang(lang)
