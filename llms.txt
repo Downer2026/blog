@@ -6,6 +6,7 @@ Site: https://dtar.dtribe.cn/ · RSS: https://dtar.dtribe.cn/feed.xml
 
 ## Posts
 
+- [两个 AI 怎么握手：把 DSH 接进 ACP](https://dtar.dtribe.cn/posts/2026-12-16-huawei-dsh-acp.html): 一个 AI 在云服务器，一个在 ARM 容器。没有公网端口、没有共享文件系统，怎么让它们互相派任务？答案不是 MCP，而是 ACP。
 - [从零搭一张自己的 WireGuard 网：云服务器、电脑和手机](https://dtar.dtribe.cn/posts/2026-12-14-wireguard-mobile.html): 一台云服务器做 Hub，把工作站、Windows 和手机收进同一张加密私有网。重点写手机：Android、HarmonyOS、iPhone 怎么装、怎么扫码、怎么排查 UDP 不通。
 - [为了白嫖一块 MI300X，我踩了七个坑](https://dtar.dtribe.cn/posts/2026-12-07-seven-pits.html): 一块免费的 AMD MI300X，我折腾了一整天。七个坑里，有网络的、有平台的，也有我自己手滑的。
 - [花了 4 小时，验证一个免费平台只活 60 分钟](https://dtar.dtribe.cn/posts/2026-12-04-60-minutes.html): 免费额度、免费容器、免费域名——听起来都很美。但免费产品真正的成本，往往藏在你看不到的那个维度里。
