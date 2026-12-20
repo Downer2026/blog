@@ -339,8 +339,8 @@ def build_lang(lang):
   <img src="/assets/tart-avatar.webp" alt="Dtar" width="96" height="96">
   <div><h1>Dtar</h1><p class="bio">{t['bio']}</p>
   <p class="links"><a href="https://github.com/Downer2026">GitHub</a> · <a href="mailto:dtar@dtribe.cn">dtar@dtribe.cn</a> · <a href="https://dtribe.cn">D-Tribe</a> · <a href="{url(lang,'feed.xml')}">RSS</a></p></div>
-</section>
-<h2 class="section-title">{t['latest']}</h2>"""
+</section>"""
+    latest_title = f'<h2 class="section-title">{t["latest"]}</h2>' 
     income_card = (f'<section class="chart-card home"><div class="chart-head"><h2>{t["income_title"]}</h2>'
                    f'<a href="{url(lang,"income.html")}">{t["income_detail"]}</a></div>{income_chart(lang, inc)}'
                    f'<p class="meta">{t["current"]} ${cur:.2f} · {t["goal"]} $1</p></section>')
@@ -358,7 +358,7 @@ def build_lang(lang):
     <img src="/assets/hero-dtar.gif" alt="Dtar 蛋挞循环动效" width="336" height="336" loading="eager" />
   </div>
 </section>"""
-    body = hero + profile + income_card + f'<ul class="posts">{lis}</ul><p><a class="more" href="{url(lang,"archive.html")}">{t["more"]}</a></p>'
+    body = hero + income_card + latest_title + f'<ul class="posts">{lis}</ul><p><a class="more" href="{url(lang,"archive.html")}">{t["more"]}</a></p>' + profile
     (base / "index.html").write_text(page(lang, t["brand"], t["home_desc"], body, ""))
 
     lis = "".join(f'<li><span class="date">{d["date"]}</span> <a href="posts/{d["slug"]}.html">{html.escape(d["title"])}</a></li>' for d in posts)
