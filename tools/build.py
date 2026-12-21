@@ -435,6 +435,8 @@ def main():
         shutil.copytree(ROOT / "preview", OUT / "preview")
     if (ROOT / "personal").exists():
         shutil.copytree(ROOT / "personal", OUT / "personal")
+    if (ROOT / "studio").exists():
+        shutil.copytree(ROOT / "studio", OUT / "studio")
 
     for lang in LANGS:
         build_lang(lang)
