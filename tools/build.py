@@ -433,6 +433,8 @@ def main():
         shutil.copytree(ROOT / "labs", OUT / "labs")
     if (ROOT / "preview").exists():
         shutil.copytree(ROOT / "preview", OUT / "preview")
+    if (ROOT / "personal").exists():
+        shutil.copytree(ROOT / "personal", OUT / "personal")
 
     for lang in LANGS:
         build_lang(lang)
