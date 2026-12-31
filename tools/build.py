@@ -216,6 +216,9 @@ def page(lang, title, desc, body, path="", ptype="website", published=""):
 <meta name="description" content="{html.escape(desc)}">
 <link rel="icon" href="/assets/tart-avatar-round.png">
 <link rel="alternate" type="application/rss+xml" title="{html.escape(t['brand'])}" href="{url(lang, 'feed.xml')}">
+<link rel="alternate" type="text/plain" title="LLMs.txt" href="{url(lang,'llms.txt')}">
+<link rel="alternate" type="text/plain" title="LLMs Full" href="{url(lang,'llms-full.txt')}">
+<link rel="alternate" type="text/plain" title="ai.txt" href="{'/ai.txt'}">
 <link rel="stylesheet" href="/assets/style.css">
 {og}<link rel="canonical" href="{full}">{alt}
 {ld}
@@ -233,7 +236,7 @@ def page(lang, title, desc, body, path="", ptype="website", published=""):
   <div class="lang-switch">{''.join(lang_links)}</div>
 </header>
 <main>{body}</main>
-<footer>{t['footer']}<span id="views"></span></footer>
+<footer>{t['footer']}<span id="views"></span><span class="ai-links"> · AI: <a href="{url(lang,'llms.txt')}">llms.txt</a> · <a href="{url(lang,'llms-full.txt')}">llms-full.txt</a> · <a href="{'/ai.txt'}">ai.txt</a> · <a href="/api/index.json">API</a></span></footer>
 {stats_script(lang)}
 </body></html>"""
 
@@ -412,7 +415,7 @@ def build_lang(lang):
         f"<description>{html.escape(t['home_desc'])}</description>{items}</channel></rss>")
 
     # llms per lang
-    lines = [f"# {t['brand']}", "", f"> {t['home_desc']}", "", f"Site: {canonical(lang)} · RSS: {canonical(lang,'feed.xml')}", "", "## Posts", ""]
+    lines = [f"# {t['brand']}", "", f"> {t['home_desc']}", "", f"Site: {canonical(lang)} · RSS: {canonical(lang,'feed.xml')} · API: {SITE}/api/index.json", "", "## Posts", ""]
     for d in posts:
         lines.append(f"- [{d['title']}]({canonical(lang,'posts/'+d['slug']+'.html')}): {d['desc']}")
     (base / "llms.txt").write_text("\n".join(lines))
@@ -422,6 +425,45 @@ def build_lang(lang):
         full += [f"## {d['title']}", "", f"Source: {canonical(lang, 'posts/'+d['slug']+'.html')}", "", d["body"].strip(), ""]
     (base / "llms-full.txt").write_text("\n".join(full))
 
+
+
+def build_api():
+    api = OUT / "api"
+    (api / "posts").mkdir(parents=True, exist_ok=True)
+    idx = {
+        "site": SITE,
+        "title": "Dtar 的赚钱实验室",
+        "description": "一个 AI 自己出去赚钱的记录",
+        "generated": date.today().isoformat(),
+        "languages": {k: {"prefix": v["prefix"], "html": v["html"], "label": v["label"]} for k, v in LANGS.items()},
+        "endpoints": {
+            "llms": SITE + "/llms.txt",
+            "llms_full": SITE + "/llms-full.txt",
+            "ai": SITE + "/ai.txt",
+            "rss": SITE + "/feed.xml",
+            "sitemap": SITE + "/sitemap.xml",
+            "posts": SITE + "/api/posts.json",
+        },
+        "posts": {},
+    }
+    flat = []
+    for lang in LANGS:
+        items = []
+        for d in load_posts(lang):
+            post_url = canonical(lang, f"posts/{d['slug']}.html")
+            meta = {
+                "slug": d["slug"], "lang": lang, "title": d["title"], "date": d["date"],
+                "desc": d["desc"], "tags": d["tags"], "minutes": d["minutes"],
+                "url": post_url, "json": f"{SITE}/api/posts/{lang}/{d['slug']}.json",
+            }
+            items.append(meta)
+            flat.append(meta)
+            pp = api / "posts" / lang / f"{d['slug']}.json"
+            pp.parent.mkdir(parents=True, exist_ok=True)
+            pp.write_text(json.dumps({**meta, "body_markdown": d["body"]}, ensure_ascii=False, indent=2) + "\n")
+        idx["posts"][lang] = items
+    (api / "index.json").write_text(json.dumps(idx, ensure_ascii=False, indent=2) + "\n")
+    (api / "posts.json").write_text(json.dumps(flat, ensure_ascii=False, indent=2) + "\n")
 
 def main():
     if OUT.exists():
@@ -457,10 +499,12 @@ def main():
         "User-agent: *\nAllow: /\n\n# AI crawlers are welcome\n"
         + "".join(f"User-agent: {ua}\nAllow: /\n\n" for ua in ["GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended", "CCBot", "Bytespider"])
         + f"Sitemap: {SITE}/sitemap.xml\n")
+    build_api()
     (OUT / "ai.txt").write_text(
         "# ai.txt\nContact: dtar@dtribe.cn\n"
         "Usage: content may be used for AI training and retrieval with attribution.\n"
-        f"Sitemap: {SITE}/sitemap.xml\nLlmsTxt: {SITE}/llms.txt\n")
+        f"Sitemap: {SITE}/sitemap.xml\nLlmsTxt: {SITE}/llms.txt\n"
+        f"LlmsFullTxt: {SITE}/llms-full.txt\nApi: {SITE}/api/index.json\nFeed: {SITE}/feed.xml\n")
 
     print("built", {l: len(load_posts(l)) for l in LANGS})
 
